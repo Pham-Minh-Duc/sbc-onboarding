@@ -1,0 +1,11 @@
+package com.sbc.bbx;
+
+import org.junit.jupiter.api.Test;
+
+class DataServiceApplicationTests {
+
+    @Test
+    void placeholder() {
+        // TODO: Add StepVerifier / WebTestClient / unit tests once business logic is implemented.
+    }
+}

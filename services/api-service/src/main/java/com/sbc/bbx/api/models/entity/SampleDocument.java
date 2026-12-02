@@ -1,0 +1,16 @@
+package com.sbc.bbx.api.models.entity;
+
+import lombok.Data;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+/**
+ * TODO: Model MongoDB Read Model (customer_profile) or notification audit log document.
+ */
+@Data
+@Document(collection = "sample_collection")
+public class SampleDocument {
+
+    @Id
+    private String id;
+}

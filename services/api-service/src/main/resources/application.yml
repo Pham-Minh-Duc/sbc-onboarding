@@ -1,0 +1,59 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: api-service
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/onboarding_read_db
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: api-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeseriax`lizer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+dgs:
+  graphql:
+    path: /graphql
+    graphiql:
+      enabled: true
+
+nats:
+  enabled: true
+  url: nats://localhost:4222
+  timeout: 5
+  write-timeout: 2
+  read-timeout: 2
+  ping-interval: 20
+  max-pings-out: 2
+  reconnect-wait: 2
+  max-reconnects: 60
+  reconnect-buffer-size: 8388608
+  subjects:
+    customer-create: data.customer.create
+    account-create: data.account.create
+  queue-group: data-service-workers
+  request-timeout-ms: 5000
+
+api:
+  config:
+    # TODO: Add domain-specific configuration properties here and bind via @ConfigurationProperties
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always

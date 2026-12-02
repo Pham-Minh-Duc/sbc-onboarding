@@ -1,0 +1,1041 @@
+# Common in Spring Boot
+spring.application.name: casa-application-onboarding-service
+server:
+  shutdown: graceful
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
+    # Compress the response only if the response size is at least 2KB
+    min-response-size: 2048B
+    mime-types: application/json
+spring.lifecycle.timeout-per-shutdown-phase: 20s
+
+# Logging
+logging:
+  level:
+    root: ERROR
+    com.sbc.bbx: DEBUG
+    org.springframework.data.mongodb.core.ReactiveMongoTemplate: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# Resilience4j
+management.health.circuitbreakers.enabled: true
+resilience4j.retry:
+  instances:
+    backendA:
+      maxAttempts: 3
+      waitDuration: 1000
+      retryExceptions:
+        - org.springframework.web.client.HttpServerErrorException
+resilience4j.circuitbreaker:
+  instances:
+    backendA:
+      allowHealthIndicatorToFail: false
+      registerHealthIndicator: true
+      slidingWindowType: COUNT_BASED
+      slidingWindowSize: 5
+      failureRateThreshold: 50
+      waitDurationInOpenState: 10000
+      permittedNumberOfCallsInHalfOpenState: 3
+      automaticTransitionFromOpenToHalfOpenEnabled: true
+      recordExceptions:
+        - org.springframework.web.client.HttpServerErrorException
+      ignoreExceptions:
+        - com.sbc.bbx.common.exceptions.InvalidInputException
+        - com.sbc.bbx.common.exceptions.NotFoundException
+
+# GraphQL
+dgs.graphql:
+  path: "/onboarding/ekyc/applicants"
+  introspection.enabled: false
+  schema-locations:
+    - "classpath*:graphql/**/*.graphql*"
+  graphiql:
+    enabled: true
+    path: "/graphiql"
+    title: "Sample GraphiQL"
+  extensions:
+    scalars:
+      objects.enabled: true
+      time-dates.enabled: true
+      numbers.enabled: true
+nats:
+  enabled: true
+  url: ${NATS_URLS:localhost:4222}
+  timeout: ${NATS_TIMEOUT_CONNECTION:60}
+  write-timeout: ${NATS_WRITE_TIMEOUT:61}
+  read-timeout: ${NATS_READ_TIMEOUT:61}
+  ping-interval: ${PING_INTERVAL:60}
+  max-pings-out: ${NATS_MAX_PINGS_OUT:5}
+  reconnect-wait: ${NATS_RECONNECT_WAIT:1}
+  max-reconnects: ${NATS_MAX_RECONNECTS:-1}
+  reconnect-buffer-size: ${NATS_RECONNECT_BUFFER_SIZE:8388608}
+  retry:
+    max-attempts: ${NATS_RETRY_MAX_ATTEMPTS:3}
+    backoff-seconds: ${NATS_RETRY_BACKOFF_SECONDS:2}
+    max-backoff-seconds: ${NATS_RETRY_MAX_BACKOFF_SECONDS:10}
+  reminder-timeout: 60
+  subject:
+    data-service:
+      new-database-flag: ${NEW_DATABASE_FLAG:true}
+      get-application-v2: DATA_GET_APPLICANT_V2
+ # Cloud Stream Kafka
+spring.cloud.stream:
+  kafka:
+    bindings:
+      ntbEdmsUploadRetryConsumer-in-0:
+        consumer:
+          ackMode: MANUAL
+          autoCommitOffset: false
+          configuration:
+            value.deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+            spring.deserializer.value.delegate.class: com.sbc.bbx.modules.applicant.core.messaging.kafka.ApplicationResponseDtoDeserializer
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<dependency>
+    <groupId>io.nats</groupId>
+    <artifactId>jnats</artifactId>
+    <version>2.20.2</version>
+</dependency>
+<dependency>
+    <groupId>io.nats</groupId>
+    <artifactId>nats-spring</artifactId>
+    <version>0.6.0-3.1</version>
+</dependency>
+
+
+
+
+
+private Mono<Void> sendUpdateStatusEmployee(SyncDataPayrollRequest request) {
+  return Mono.fromRunnable(() -> this.messagePublisher.publish(
+      this.dataServiceUpdateStatusEmployee,
+      request))
+      .subscribeOn(Schedulers.boundedElastic())
+      .then();
+}
+
+
+
+
+
+public static final String HEADER_ERROR_MESSAGE_CODE = "error-message";
+   public static final String HEADER_STATUS_CODE = "status";
+  public static final String X_REQUEST_ID = "x-request-id";
+
+package com.sbc.bbx.common.enums;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+
+@Getter
+@AllArgsConstructor
+public enum GraphQLErrorCode {
+
+  UNKNOWN_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "An unknown error occurred"),
+
+  // Data service
+  DATA_SERVICE_EMPTY(HttpStatus.BAD_GATEWAY, "Data service response is empty"),
+  DATA_SERVICE_FAILURE(HttpStatus.BAD_GATEWAY, "Failed to get response from Data service"),
+
+  // EKYC service
+  EKYC_SERVICE_EMPTY(HttpStatus.BAD_GATEWAY, "EKYC service response is empty"),
+  EKYC_SERVICE_FAILURE(HttpStatus.BAD_GATEWAY, "Failed to get response from EKYC service"),
+
+  // CRM service
+  CRM_SERVICE_EMPTY(HttpStatus.BAD_GATEWAY, "CRM service response is empty"),
+  CRM_SERVICE_FAILURE(HttpStatus.BAD_GATEWAY, "Failed to get response from CRM service"),
+
+  // Application specific
+  APPLICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "Application not found"),
+  APPLICATION_HAS_COMPLETED(HttpStatus.NOT_FOUND, "Application has already completed"),
+  APPLICATION_UPSERT_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to upsert application"),
+  APPLICATION_BUSINESS_FAILED(HttpStatus.OK, "Business failed"),
+  APPLICATION_EDD_FORM_REQUIRED(HttpStatus.UNPROCESSABLE_ENTITY, "Lead cannot be moved to Sent for Processing without uploading EDD Form");
+
+  private final HttpStatus httpStatus;
+  private final String message;
+
+  public int getStatusCode() {
+    return httpStatus.value();
+  }
+
+  public String getReasonPhrase() {
+    return httpStatus.getReasonPhrase();
+  }
+}
+public class ApplicationException extends RuntimeException {
+  public ApplicationException(String message) {
+    super(message);
+  }
+
+  public ApplicationException(String message, Throwable cause) {
+    super(message, cause);
+  }
+}
+
+package com.sbc.bbx.common.exceptions;
+
+import com.sbc.bbx.common.enums.GraphQLErrorCode;
+import java.util.HashMap;
+import java.util.Map;
+
+import com.sbc.bbx.common.nats.ErrorDto;
+import lombok.Getter;
+
+@Getter
+public class GraphQLServiceException extends RuntimeException {
+  private final String code;
+  private final String errorMessage;
+  private final Map<String, Object> extensions = new HashMap<>();
+  private final ErrorDto body;
+
+  public GraphQLServiceException(GraphQLErrorCode errorCode, String errorMessage) {
+    super(errorMessage);
+    this.code = String.valueOf(errorCode.getStatusCode());
+    this.errorMessage = errorMessage;
+    this.body = null;
+  }
+
+  public GraphQLServiceException(GraphQLErrorCode errorCode, String errorMessage, ErrorDto body) {
+    super(errorMessage);
+    this.code = String.valueOf(errorCode.getStatusCode());
+    this.errorMessage = errorMessage;
+    this.body = body;
+  }
+
+  public GraphQLServiceException(GraphQLErrorCode errorCode, String errorMessage, Map<String, Object> extensions, ErrorDto body) {
+    this(errorCode, errorMessage, body);
+    this.extensions.putAll(extensions);
+  }
+
+  public GraphQLServiceException(GraphQLErrorCode errorCode) {
+    super(errorCode.getMessage());
+    this.code = String.valueOf(errorCode.getStatusCode());
+    this.errorMessage = errorCode.getMessage();
+    this.body = null;
+  }
+
+  public GraphQLServiceException(GraphQLErrorCode errorCode, String errorMessage, Throwable cause, ErrorDto body) {
+    super(errorMessage, cause);
+    this.code = String.valueOf(errorCode.getStatusCode());
+    this.errorMessage = errorMessage;
+    this.body = body;
+  }
+}
+
+package com.sbc.bbx.common.utils;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.Collection;
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import org.apache.commons.lang3.ObjectUtils;
+
+public class ObjectMapperUtils {
+
+  private static final ObjectMapper objectMapper =
+      new ObjectMapper()
+          .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+          .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
+          .setSerializationInclusion(JsonInclude.Include.NON_NULL)
+          .registerModule(new JavaTimeModule());
+
+  public static <T> T readValue(String json, Class<T> clazz) throws IOException {
+    return objectMapper.readValue(json, clazz);
+  }
+
+  public static <T> T readValue(byte[] data, Class<T> clazz) throws IOException {
+    return objectMapper.readValue(data, clazz);
+  }
+
+
+  public static byte[] writeValueAsBytes(Object object) throws IOException {
+    return objectMapper.writeValueAsBytes(object);
+  }
+
+  public static String writeValueAsString(Object object) throws IOException {
+    if (ObjectUtils.isNotEmpty(object)) {
+      return objectMapper.writeValueAsString(object);
+    }
+    return null;
+  }
+
+  public static <T> T readValue(byte[] data, TypeReference<T> typeReference) throws IOException {
+    return objectMapper.readValue(data, typeReference);
+  }
+
+
+  public static String convertListToCommaSeparatedString(List<String> list) {
+    if (list == null || list.isEmpty()) return "";
+    return list.stream()
+        .filter(item -> item != null && !item.isBlank())
+        .collect(Collectors.joining(","));
+  }
+
+  public static <T> void mergeNonEmptyFields(T target, T source) {
+    mergeFields(
+        target,
+        source,
+        value -> {
+          if (value == null) return false;
+          if (value instanceof Collection<?> collection) return !collection.isEmpty();
+          return true;
+        });
+  }
+
+  private static <T> void mergeFields(T target, T source, Predicate<Object> shouldMerge) {
+    if (target == null || source == null) return;
+
+    for (Field field : target.getClass().getDeclaredFields()) {
+      // Skip static or final fields (e.g., serialVersionUID)
+      int modifiers = field.getModifiers();
+      if (Modifier.isStatic(modifiers) || Modifier.isFinal(modifiers)) {
+        continue;
+      }
+      try {
+        field.setAccessible(true);
+        Object sourceValue = field.get(source);
+        Object targetValue = field.get(target);
+
+        // Special handling for status field
+        if ("status".equals(field.getName())
+            && sourceValue instanceof Collection
+            && targetValue instanceof Collection) {
+          Collection targetCollection = (Collection) targetValue;
+          Collection sourceCollection = (Collection) sourceValue;
+          // Add only new statuses to the target (avoiding duplicates, if you want)
+          targetCollection.addAll(sourceCollection);
+          field.set(target, targetCollection);
+          continue;
+        }
+
+        // Default merge behavior
+        if (shouldMerge.test(sourceValue)) {
+          field.set(target, sourceValue);
+        }
+      } catch (IllegalAccessException e) {
+        throw new RuntimeException("Failed to merge field: " + field.getName(), e);
+      }
+    }
+  }
+
+  public static String safeString(String s) {
+    return s == null ? "" : s.replaceAll("\\s+", "_");
+  }
+
+  public static String safeIndexString(String input) {
+    return input != null ? input : "";
+  }
+
+  private ObjectMapperUtils() {}
+}
+package com.sbc.bbx.modules.applicant.core.utils;
+
+import io.nats.client.impl.Headers;
+import org.slf4j.MDC;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+public final class NatsTracingUtil {
+
+  public static final String X_DATADOG_TRACE_ID = "x-datadog-trace-id";
+  public static final String X_DATADOG_PARENT_ID = "x-datadog-parent-id";
+  public static final String X_DATADOG_SAMPLING_PRIORITY = "x-datadog-sampling-priority";
+  public static final String X_DATADOG_TAGS = "x-datadog-tags";
+  public static final String TRACEPARENT = "traceparent";
+  public static final String TRACESTATE = "tracestate";
+  public static final String X_RELATIONAL_ID = "x-relational-id";
+
+  private static final Set<String> TRACE_HEADERS =
+      Set.of(
+          X_DATADOG_TRACE_ID,
+          X_DATADOG_PARENT_ID,
+          X_DATADOG_SAMPLING_PRIORITY,
+          X_DATADOG_TAGS,
+          TRACEPARENT,
+          TRACESTATE,
+          X_RELATIONAL_ID);
+
+  private NatsTracingUtil() {}
+
+  public static void copyTracingHeaders(Headers source, Headers target) {
+    if (source == null || target == null) {
+      return;
+    }
+
+    for (String header : TRACE_HEADERS) {
+      String value = source.getFirst(header);
+      if (value != null && !value.isBlank()) {
+        target.put(header, value);
+      }
+    }
+  }
+
+  private static void addCurrentTraceContext(Headers headers) {
+    if (headers == null) {
+      return;
+    }
+
+    putIfPresent(headers, X_DATADOG_TRACE_ID, MDC.get("dd.trace_id"));
+    putIfPresent(headers, X_DATADOG_PARENT_ID, MDC.get("dd.span_id"));
+    putIfPresent(headers, TRACEPARENT, MDC.get(TRACEPARENT));
+    putIfPresent(headers, TRACESTATE, MDC.get(TRACESTATE));
+    putIfPresent(headers, X_RELATIONAL_ID, MDC.get(X_RELATIONAL_ID));
+  }
+
+  public static Headers enrichWithTracing(Headers headers) {
+    Headers enriched = headers == null ? new Headers() : headers;
+    addCurrentTraceContext(enriched);
+    return enriched;
+  }
+
+  public static void populateMdcFromHeaders(Headers headers) {
+    if (headers == null) {
+      return;
+    }
+
+    putMdcIfPresent("dd.trace_id", headers.getFirst(X_DATADOG_TRACE_ID));
+    putMdcIfPresent("dd.span_id", headers.getFirst(X_DATADOG_PARENT_ID));
+    putMdcIfPresent(TRACEPARENT, headers.getFirst(TRACEPARENT));
+    putMdcIfPresent(TRACESTATE, headers.getFirst(TRACESTATE));
+    putMdcIfPresent(X_RELATIONAL_ID, headers.getFirst(X_RELATIONAL_ID));
+  }
+
+
+  public static Map<String, String> snapshotMdc() {
+    Map<String, String> snapshot = new HashMap<>();
+    snapshot.put("dd.trace_id", MDC.get("dd.trace_id"));
+    snapshot.put("dd.span_id", MDC.get("dd.span_id"));
+    snapshot.put(TRACEPARENT, MDC.get(TRACEPARENT));
+    snapshot.put(TRACESTATE, MDC.get(TRACESTATE));
+    snapshot.put(X_RELATIONAL_ID, MDC.get(X_RELATIONAL_ID));
+    return snapshot;
+  }
+
+  public static void restoreMdc(Map<String, String> snapshot) {
+    if (snapshot == null) {
+      clearMdc();
+      return;
+    }
+
+    restoreMdcKey("dd.trace_id", snapshot.get("dd.trace_id"));
+    restoreMdcKey("dd.span_id", snapshot.get("dd.span_id"));
+    restoreMdcKey(TRACEPARENT, snapshot.get(TRACEPARENT));
+    restoreMdcKey(TRACESTATE, snapshot.get(TRACESTATE));
+    restoreMdcKey(X_RELATIONAL_ID, snapshot.get(X_RELATIONAL_ID));
+  }
+
+  public static void clearMdc() {
+    MDC.remove("dd.trace_id");
+    MDC.remove("dd.span_id");
+    MDC.remove(TRACEPARENT);
+    MDC.remove(TRACESTATE);
+    MDC.remove(X_RELATIONAL_ID);
+  }
+
+  private static void putIfPresent(Headers headers, String key, String value) {
+    if (value != null && !value.isBlank()) {
+      headers.put(key, value);
+    }
+  }
+
+  private static void putMdcIfPresent(String key, String value) {
+    if (value != null && !value.isBlank()) {
+      MDC.put(key, value);
+    }
+  }
+
+  private static void restoreMdcKey(String key, String value) {
+    if (value == null || value.isBlank()) {
+      MDC.remove(key);
+      return;
+    }
+    MDC.put(key, value);
+  }
+}
+
+
+ 
+@Setter
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
+public class ErrorDto implements Serializable {
+  private String code;
+  private String source;
+  private String message;
+  private String description;
+  private Boolean timeout;
+}
+ 
+
+
+
+package com.sbc.bbx.dataservice.messaging.nats.consumers;
+
+import io.nats.client.Connection;
+import io.nats.client.Dispatcher;
+import io.nats.client.MessageHandler;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import org.owasp.esapi.ESAPI;
+import org.owasp.esapi.Logger;
+
+public abstract class NATSSubscriber {
+  private static final Logger logger = ESAPI.getLogger(NATSSubscriber.class);
+
+  private final ConcurrentMap<String, Dispatcher> dispatchers = new ConcurrentHashMap<>();
+
+  /**
+   * Creates a subscription with queue group support and stores the dispatcher for cleanup
+   *
+   * @param connection     NATS connection
+   * @param subject        NATS subject to subscribe to
+   * @param queueGroup     queue group name for load balancing
+   * @param messageHandler message handler function
+   */
+  protected void createSubscription(
+    Connection connection,
+    String subject,
+    String queueGroup,
+    MessageHandler messageHandler) {
+    try {
+      // Create dispatcher and store it for cleanup
+      Dispatcher dispatcher = connection.createDispatcher(messageHandler);
+      dispatchers.put(subject, dispatcher);
+
+      // Subscribe with queue group for load balancing
+      if (queueGroup != null && !queueGroup.trim().isEmpty()) {
+        dispatcher.subscribe(subject, queueGroup);
+        logger.info(Logger.EVENT_SUCCESS,
+          "Subscribed to subject '%s' with queue group '%s'".formatted(subject, queueGroup));
+      } else {
+        dispatcher.subscribe(subject);
+        logger.info(Logger.EVENT_SUCCESS,
+          "Subscribed to subject '%s' without queue group".formatted(subject));
+      }
+    } catch (Exception e) {
+      logger.error(Logger.EVENT_FAILURE,
+        "Failed to create subscription for subject '%s': %s".formatted(subject, e.getMessage()), e);
+    }
+  }
+
+  /**
+   * Cleans up all dispatchers and subscriptions
+   */
+  protected void cleanupSubscriptions() {
+    dispatchers.forEach((subject, dispatcher) -> {
+      try {
+        if (dispatcher != null) {
+          dispatcher.unsubscribe(subject);
+          logger.info(Logger.EVENT_SUCCESS, "Unsubscribed dispatcher: " + subject);
+        }
+      } catch (Exception e) {
+        logger.error(Logger.EVENT_FAILURE, "Failed to cleanup dispatcher " + subject, e);
+      }
+    });
+  }
+}
+ package com.sbc.bbx.dataservice.messaging.nats.consumers;
+
+import com.sbc.bbx.common.utils.ObjectMapperUtil;
+import com.sbc.bbx.dataservice.enums.ApplicationStatus;
+import com.sbc.bbx.dataservice.models.dto.payroll.EmployeeRequestEvent;
+import com.sbc.bbx.dataservice.models.dto.payroll.EmployeeResponseEvent;
+import com.sbc.bbx.dataservice.models.entities.payroll.PayrollRequest;
+import com.sbc.bbx.dataservice.repositories.custom.PayrollRequestsCustomRepository;
+import com.sbc.bbx.dataservice.repositories.v2.ApplicationRepositoryV2;
+import io.nats.client.Connection;
+import io.nats.client.Message;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.owasp.esapi.ESAPI;
+import org.owasp.esapi.Logger;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
+import reactor.util.retry.Retry;
+
+@Component
+@RequiredArgsConstructor
+public class PayrollRequestConsumer extends NATSSubscriber {
+
+  private static final Logger logger = ESAPI.getLogger(PayrollRequestConsumer.class);
+  private static final String UPDATE_OCRT_PAYROLL_REQUEST = "UPDATE_OCRT_PAYROLL_REQUEST";
+  private static final String ATM_WAIVER_ENABLED_FLAG = "1";
+  private static final Map<String, String> PRODUCT_TYPE_MAPPING = Map.of(
+          "Easy Savings", "easy-savings-payroll",
+          "All Access", "all-access-payroll",
+          "USD Savings", "usd-savings-payroll"
+  );
+
+  private final Connection natsConnection;
+  private final ObjectMapperUtil objectMapperUtil;
+  private final PayrollRequestsCustomRepository customRepository;
+  private final ApplicationRepositoryV2 applicationRepositoryV2;
+
+  @Value("${nats.subject.data-service.payroll.create-payroll_request.name}")
+  private String createPayrollRequest;
+
+  @Value("${nats.subject.data-service.payroll.create-payroll_request.group}")
+  private String createPayrollRequestGroup;
+
+  @PostConstruct
+  public void init() {
+    createSubscription(natsConnection, createPayrollRequest, createPayrollRequestGroup,
+        this::upsertPayrollRequest);
+  }
+
+  @PreDestroy
+  public void cleanup() {
+    cleanupSubscriptions();
+  }
+
+  private void upsertPayrollRequest(Message message) {
+    String receivedMessage = new String(message.getData(), StandardCharsets.UTF_8);
+    String relationalId =
+            message.getHeaders() != null && message.getHeaders().getFirst("x-relational-id") != null
+                    ? message.getHeaders().getFirst("x-relational-id")
+                    : UUID.randomUUID().toString();
+    logger.info(Logger.EVENT_SUCCESS, "Received payroll request message for processing. RelationalId: " + relationalId);
+    process(receivedMessage)
+            .doOnSuccess(ignored -> {
+              if (message.isJetStream()) {
+                // ACK only on successful processing (at-least-once delivery)
+                message.ack();
+              }
+            })
+            .doOnError(error -> {
+              logger.error(Logger.EVENT_FAILURE, "Fatal error processing message. RelationalId: " + relationalId, error);
+              if (message.isJetStream()) {
+                // NAK so JetStream redelivers the message for retry
+                message.nak();
+              }
+            })
+            .subscribe(
+                    null,
+                    error -> logger.error(Logger.EVENT_FAILURE, "Unhandled error in subscriber. RelationalId: " + relationalId, error)
+            );
+  }
+
+  private Mono<Void> process(String data) {
+    return Mono.fromCallable(() -> objectMapperUtil.jsonToObject(data, EmployeeRequestEvent.class))
+            .flatMap(event -> {
+              PayrollRequest entity = mapToEntity(event);
+              return customRepository.upsert(entity)
+                      .retryWhen(Retry.backoff(3, Duration.ofSeconds(1)))
+                      .flatMap(savedEntity -> {
+                        // Evaluate the condition reactively. CANCELLED and CLOSED are the two
+                        // OCRT-originated terminal statuses that must also land on the
+                        // application's status list, which is what the RBO applicants view
+                        // reads (CIP-18604) - the casa_payroll_requests upsert alone is
+                        // invisible there.
+                        if (ApplicationStatus.CANCELLED.name().equalsIgnoreCase(savedEntity.getStatus())
+                                || ApplicationStatus.CLOSED.name().equalsIgnoreCase(savedEntity.getStatus())) {
+                          return applicationRepositoryV2.bulkAppendNewStatusByOcrtId(
+                                  savedEntity.getStatus().toUpperCase(),
+                                  LocalDateTime.now(),
+                                  savedEntity.getOcrtId()
+                          ).thenReturn(savedEntity);
+                        }
+                        return Mono.just(savedEntity);
+                      })
+                      .flatMap(savedEntity -> publishResponseEvent(buildResponse(event, "SUCCESS")));
+            });
+  }
+
+  private PayrollRequest mapToEntity(EmployeeRequestEvent event) {
+    return PayrollRequest.builder()
+        .ocrtId(Long.parseLong(event.getId()))
+        .firstName(event.getFirstName())
+        .lastName(event.getLastName())
+        .email(event.getEmail())
+        .mobileNumber(removeLeadingZeroIfStartsWith09(event.getMobileNumber()))
+        .employeeNumber(event.getEmployeeNumber())
+        .site(event.getSite())
+        .companyReferenceCode(event.getCompanyReferenceCode())
+        .applicationType(event.getProductType() != null
+                ? event.getProductType().toUpperCase().replace(' ', '_')
+                : null)
+        .productType(mapProductType(event.getAccountType()))
+        .cardDeliveryMethod(event.getCardDeliveryMethod() != null
+                    ? event.getCardDeliveryMethod().toUpperCase().replace(' ', '_')
+                    : null)
+        .status(event.getStatus())
+        .esaladConfiguration(Boolean.parseBoolean(event.getEsaladConfiguration()))
+        .companyName(event.getCompanyName())
+        .payrollBranchName(event.getBranchName())
+        .payrollBranchCode(event.getBranchCode())
+        .withAtmWaiver(ATM_WAIVER_ENABLED_FLAG.equals(event.getAtmWaivers())
+                || Boolean.parseBoolean(event.getAtmWaivers()))
+        .accountNumber(event.getAccountNumber())
+        .internalAccountNumber(event.getInternalAccountNumber())
+        .preferredBranchCode(event.getPreferredBranchCode())
+        .preferredBranchName(event.getPreferredBranchName())
+        .mBbn(event.getMBbn())
+        .industry(event.getIndustry())
+        .plasticDescription(event.getPlasticDescription())
+        .companyAddress(event.getCompanyAddress())
+        .implementNumber(event.getImplementNumber())
+        .hold(event.getHold())
+        .build();
+  }
+
+  private EmployeeResponseEvent buildResponse(EmployeeRequestEvent event, String status) {
+    return EmployeeResponseEvent.builder()
+        .companyReferenceCode(event.getCompanyReferenceCode())
+        .employeeNumber(event.getEmployeeNumber())
+        .status(status)
+        .build();
+  }
+
+  private Mono<Void> publishResponseEvent(EmployeeResponseEvent response) {
+    return Mono.fromCallable(() -> objectMapperUtil.objectToJson(response))
+        .flatMap(jsonStr -> Mono.fromRunnable(() ->
+            natsConnection.publish(UPDATE_OCRT_PAYROLL_REQUEST,
+                jsonStr.getBytes(StandardCharsets.UTF_8))
+        ).publishOn(Schedulers.boundedElastic()))
+        .then();
+  }
+
+  private String removeLeadingZeroIfStartsWith09(String str) {
+    if (str != null && str.startsWith("09")) {
+      return str.substring(1);
+    }
+    return str; // Return the original string if it doesn't start with "09"
+  }
+
+  private String mapProductType(String input) {
+    // Safety check for null input or null map
+    if (input == null) {
+      return input;
+    }
+
+    // Check if the map contains the input key.
+    // If yes, return the mapped value; if not, return the original input.
+    return PRODUCT_TYPE_MAPPING.getOrDefault(input, input);
+  }
+}
+ 
+
+
+package com.sbc.bbx.dataservice.messaging.nats.consumers;
+
+import com.sbc.bbx.common.enums.NatsResponseStatus;
+import com.sbc.bbx.common.exceptions.ApplicationException;
+import com.sbc.bbx.common.utils.NatsHeaderUtil;
+import com.sbc.bbx.common.utils.ObjectMapperUtil;
+import com.sbc.bbx.dataservice.mappers.v2.ApplicationMapperV2;
+import com.sbc.bbx.dataservice.mappers.v2.EkycTemplateMapper;
+import com.sbc.bbx.dataservice.mappers.v2.NotificationLogsMapper;
+import com.sbc.bbx.dataservice.models.dto.v2.NotificationLogsDto;
+import com.sbc.bbx.dataservice.models.dto.v2.NotificationReminderReqDto;
+import com.sbc.bbx.dataservice.models.dto.v2.NotificationReminderResDto;
+import com.sbc.bbx.dataservice.models.entities.v2.Application;
+import com.sbc.bbx.dataservice.services.v2.EkycTemplateService;
+import com.sbc.bbx.dataservice.services.v2.NotificationService;
+import io.nats.client.Connection;
+import io.nats.client.Message;
+import io.nats.client.impl.Headers;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import lombok.RequiredArgsConstructor;
+import org.owasp.esapi.ESAPI;
+import org.owasp.esapi.Logger;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import reactor.core.publisher.Mono;
+import reactor.util.function.Tuple2;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.TimeoutException;
+
+@Component
+@RequiredArgsConstructor
+public class NotificationConsumer extends NATSSubscriber {
+
+  private static final Logger logger = ESAPI.getLogger(NotificationConsumer.class);
+
+  private final Connection natsConnection;
+
+  private final EkycTemplateService ekycTemplateService;
+
+  private final NotificationService notificationService;
+
+  private final EkycTemplateMapper ekycTemplateMapper;
+
+  private final NotificationLogsMapper notificationLogsMapper;
+
+  private final ObjectMapperUtil objectMapperUtil;
+
+  private final ApplicationMapperV2 applicationMapperV2;
+
+  @Value("${nats.subject.data-service.v2.create-notification-logs.name}")
+  private String createNotificationLogsSubject;
+
+  @Value("${nats.subject.data-service.v2.create-notification-logs.group}")
+  private String createNotificationLogsGroup;
+
+  @Value("${nats.subject.data-service.v2.get-ekyc-template.name}")
+  private String dataServiceGetEkycTemplateSubject;
+
+  @Value("${nats.subject.data-service.v2.get-ekyc-template.group}")
+  private String dataServiceGetEkycTemplateGroup;
+
+  @Value("${nats.subject.data-service.v2.notification-reminder.name}")
+  private String dataServiceGetReminderNotificationSubject;
+
+  @Value("${nats.subject.data-service.v2.notification-reminder.group}")
+  private String dataServiceGetReminderNotificationGroup;
+
+  @Value("${nats.reminder-timeout}")
+  private int notificationReminderTimeout;
+
+  @PostConstruct
+  public void init() {
+    createSubscription(natsConnection, dataServiceGetEkycTemplateSubject, dataServiceGetEkycTemplateGroup,
+      this::handleSearchEkycTemplate);
+    createSubscription(natsConnection, createNotificationLogsSubject, createNotificationLogsGroup,
+      this::handleInsertNotificationLogs);
+    createSubscription(natsConnection, dataServiceGetReminderNotificationSubject, dataServiceGetReminderNotificationGroup,
+      this::handleSearchApplicationsReminder);
+  }
+
+  @PreDestroy
+  public void cleanup() {
+    cleanupSubscriptions();
+  }
+
+  private void handleSearchEkycTemplate(Message message) {
+    String receivedMessage = new String(message.getData());
+    String replyTo = message.getReplyTo();
+    String relationalId =
+        message.getHeaders() != null && message.getHeaders().getFirst("x-relational-id") != null
+            ? message.getHeaders().getFirst("x-relational-id")
+            : UUID.randomUUID().toString();
+
+    logger.info(
+        Logger.EVENT_SUCCESS,
+        "Received template message: %s, x-relational-id: %s"
+            .formatted(receivedMessage, relationalId));
+
+    processGetEkycTemplate(receivedMessage, replyTo, relationalId)
+        .timeout(
+            Duration.ofSeconds(notificationReminderTimeout),
+            Mono.defer(
+                () -> {
+                  logger.error(Logger.EVENT_FAILURE, "Timeout occurred while processing message");
+                  return handleProcessingError(new TimeoutException("Timeout occurred"), replyTo);
+                }))
+        .doOnSuccess(
+            unused ->
+                logger.info(Logger.EVENT_SUCCESS, "Message processing completed successfully."))
+        .doOnError(
+            error ->
+                logger.error(
+                    Logger.EVENT_FAILURE,
+                    "Error processing message: %s".formatted(error.getMessage()),
+                    error))
+        .subscribe();
+  }
+
+  private Mono<Void> processGetEkycTemplate(String data, String replyTo, String relationalId) {
+    try {
+      String templateName = data.replace("\"", "").trim();
+      return ekycTemplateService
+          .getEkycTemplate(templateName)
+          .flatMap(
+              ekycTemplate -> {
+                var ekycTemplateDto = ekycTemplateMapper.toDto(ekycTemplate);
+                byte[] responseBytes =
+                    objectMapperUtil.objectToJson(ekycTemplateDto).getBytes(StandardCharsets.UTF_8);
+                Headers headers = NatsHeaderUtil.buildSuccessHeader();
+                headers.add("x-relational-id", relationalId);
+                return sendReplyIfNeeded(replyTo, responseBytes, headers);
+              })
+          .onErrorResume(error -> handleProcessingError(error, replyTo));
+    } catch (IllegalArgumentException e) {
+      return Mono.error(new ApplicationException("Invalid UUID format: " + data));
+    }
+  }
+
+  private Mono<Void> handleProcessingError(Throwable error, String replyTo) {
+    logger.error(
+        Logger.EVENT_FAILURE, "Processing failed: %s".formatted(error.getMessage()), error);
+
+    if (replyTo == null || replyTo.isBlank()) {
+      return Mono.empty();
+    }
+
+    byte[] errorMessage =
+        ("Processing failed: " + error.getMessage()).getBytes(StandardCharsets.UTF_8);
+    Headers errorHeaders =
+        NatsHeaderUtil.buildErrorHeader(
+            NatsResponseStatus.INTERNAL_ERROR, error.getMessage(), error);
+
+    return Mono.fromRunnable(
+        () -> {
+          natsConnection.publish(replyTo, errorHeaders, errorMessage);
+          logger.info(Logger.EVENT_SUCCESS, "Sent error reply to subject: %s".formatted(replyTo));
+        });
+  }
+
+  private Mono<Void> sendReplyIfNeeded(
+      String replyTo, byte[] responseBytes, io.nats.client.impl.Headers headers) {
+    if (replyTo == null || replyTo.isBlank()) {
+      logger.warning(Logger.EVENT_UNSPECIFIED, "No replyTo subject specified, skipping reply.");
+      return Mono.empty();
+    }
+
+    return Mono.fromRunnable(
+        () -> {
+          natsConnection.publish(replyTo, headers, responseBytes);
+          logger.info(Logger.EVENT_SUCCESS, "Sent reply to subject: %s".formatted(replyTo));
+        });
+  }
+
+  private void handleInsertNotificationLogs(Message message) {
+    String receivedMessage = new String(message.getData());
+
+    processInsertNotificationLogs(receivedMessage)
+        .doOnSuccess(
+            unused ->
+                logger.info(Logger.EVENT_SUCCESS, "Message processing completed successfully."))
+        .doOnError(
+            error ->
+                logger.error(
+                    Logger.EVENT_FAILURE,
+                    "Error processing message: %s".formatted(error.getMessage()),
+                    error))
+        .subscribe();
+  }
+
+  private Mono<Void> processInsertNotificationLogs(String data) {
+    try {
+      var notificationReq = objectMapperUtil.jsonToObject(data, NotificationLogsDto.class);
+      var notification = notificationLogsMapper.toEntity(notificationReq);
+      return notificationService.insertNotificationLog(notification);
+    } catch (IllegalArgumentException e) {
+      return Mono.error(new ApplicationException("Invalid notification logs format: " + data));
+    }
+  }
+
+  private void handleSearchApplicationsReminder(Message message) {
+    String receivedMessage = new String(message.getData());
+    String replyTo = message.getReplyTo();
+    String relationalId =
+        message.getHeaders() != null && message.getHeaders().getFirst("x-relational-id") != null
+            ? message.getHeaders().getFirst("x-relational-id")
+            : UUID.randomUUID().toString();
+
+    logger.info(
+        Logger.EVENT_SUCCESS,
+        "Received reminder notification message: %s, x-relational-id: %s"
+            .formatted(receivedMessage, relationalId));
+
+    processGetReminderNotification(receivedMessage, replyTo, relationalId)
+        .timeout(
+            Duration.ofSeconds(notificationReminderTimeout),
+            Mono.defer(
+                () -> {
+                  logger.error(Logger.EVENT_FAILURE, "Timeout occurred while processing message");
+                  return handleProcessingError(new TimeoutException("Timeout occurred"), replyTo);
+                }))
+        .doOnSuccess(
+            unused ->
+                logger.info(Logger.EVENT_SUCCESS, "Message processing completed successfully."))
+        .doOnError(
+            error ->
+                logger.error(
+                    Logger.EVENT_FAILURE,
+                    "Error processing message: %s".formatted(error.getMessage()),
+                    error))
+        .subscribe();
+  }
+
+  private Mono<Void> processGetReminderNotification(
+      String data, String replyTo, String relationalId) {
+    try {
+      NotificationReminderReqDto reminderNotifRequest =
+          objectMapperUtil.jsonToObject(data, NotificationReminderReqDto.class);
+      return notificationService
+          .handleReminderRequest(reminderNotifRequest)
+          .flatMap(
+              tuple ->
+                  buildReminderNotificationResponse(
+                      reminderNotifRequest, tuple, replyTo, relationalId))
+          .onErrorResume(error -> handleProcessingError(error, replyTo));
+    } catch (IllegalArgumentException e) {
+      return handleProcessingError(e, replyTo);
+    }
+  }
+
+  private Mono<Void> buildReminderNotificationResponse(
+      NotificationReminderReqDto request,
+      Tuple2<List<Application>, Long> tuple,
+      String replyTo,
+      String relationalId) {
+    List<Application> applications = tuple.getT1();
+    Long totalCount = tuple.getT2();
+    boolean hasNext = totalCount > (long) (request.getPage() + 1) * request.getSize();
+    NotificationReminderResDto responseDtos =
+        new NotificationReminderResDto(
+            request.getPage(),
+            hasNext,
+            applications.stream().map(applicationMapperV2::toDto).toList());
+    byte[] responseBytes =
+        objectMapperUtil.objectToJson(responseDtos).getBytes(StandardCharsets.UTF_8);
+    Headers headers = NatsHeaderUtil.buildSuccessHeader();
+    headers.add("x-relational-id", relationalId);
+    return sendReplyIfNeeded(replyTo, responseBytes, headers);
+  }
+}
+ 
+
+
+nats:
+  enabled: true
+  url: ${NATS_URLS:nats://localhost:4222}
+  timeout: 10
+  reminder-timeout: 60
+  reconnect-time: 5
+  default-queue-group: "casa-data-service-group"

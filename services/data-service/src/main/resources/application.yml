@@ -1,0 +1,53 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: data-service
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/onboarding_db
+    username: postgres
+    password: postgres
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    url: jdbc:postgresql://localhost:5432/onboarding_db
+    user: postgres
+    password: postgres
+
+nats:
+  enabled: true
+  url: nats://localhost:4222
+  timeout: 5
+  write-timeout: 2
+  read-timeout: 2
+  ping-interval: 20
+  max-pings-out: 2
+  reconnect-wait: 2
+  max-reconnects: 60
+  reconnect-buffer-size: 8388608
+  subjects:
+    customer-create: data.customer.create
+    account-create: data.account.create
+  queue-group: data-service-workers
+  request-timeout-ms: 5000
+
+data:
+  config:
+    # TODO: Add domain-specific configuration properties here and bind via @ConfigurationProperties
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always

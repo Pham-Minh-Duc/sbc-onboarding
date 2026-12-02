@@ -1,0 +1,4 @@
+# TODO: Define Customer and Account GraphQL types and queries according to Task 3.
+type Query {
+    health(id: String): String
+}

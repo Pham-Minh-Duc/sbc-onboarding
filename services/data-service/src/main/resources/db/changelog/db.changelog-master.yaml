@@ -1,0 +1,5 @@
+databaseChangeLog:
+  # TODO: Add Liquibase changesets to create PostgreSQL tables:
+  # - customer (id, email, mobile, full_name, created_at)
+  # - account (id, customer_id, account_num, type, balance)
+  # - transaction_log (id, account_id, action, created_at)

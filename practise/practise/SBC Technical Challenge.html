@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<!-- saved from url=(0071)file:///home/hieucm2/Documents/EKYC%20Casa/SBC_Technical_Challenge.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBC Technical Challenge</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #004a99;
+            border-bottom: 2px solid #004a99;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #004a99;
+            margin-top: 30px;
+        }
+        .visual-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin: 30px 0;
+            padding: 20px;
+            background: #fafafa;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+        }
+        .node {
+            border: 2px solid #004a99;
+            padding: 12px 20px;
+            border-radius: 6px;
+            background: #e6f2ff;
+            text-align: center;
+            font-weight: bold;
+            min-width: 180px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.05);
+            color: #004a99;
+        }
+        .node.secondary {
+            background: #fff3e6;
+            border-color: #e68a00;
+            color: #e68a00;
+        }
+        .node.db {
+            border-radius: 50% / 10%;
+            background: #e6ffec;
+            border-color: #009933;
+            color: #009933;
+        }
+        .connector-v {
+            width: 2px;
+            height: 30px;
+            background: #004a99;
+            position: relative;
+        }
+        .connector-v::after {
+            content: "▼";
+            position: absolute;
+            bottom: -10px;
+            left: -6px;
+            color: #004a99;
+            font-size: 12px;
+        }
+        .connector-h-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+        .line-h {
+            height: 2px;
+            background: #004a99;
+            flex-grow: 1;
+            max-width: 50px;
+        }
+        .label {
+            font-size: 0.85em;
+            color: #666;
+            font-style: italic;
+        }
+        .row {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            gap: 20px;
+        }
+        .stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SBC Digital Banking Platform - Technical Challenge</h1>
+        
+        <p>This exercise is designed to test your ability to build a microservices-based system using the Security Bank (SBC) tech stack. You will build a simplified Onboarding system consisting of three core services that communicate via NATS and Kafka, using both SQL and NoSQL databases.</p>
+
+        <h2>1. Architecture Design</h2>
+        
+        <h3>1.1 High-Level Design (HLD) - Macro Architecture</h3>
+        <p>The HLD focuses on the system-wide decomposition and the asynchronous/synchronous communication channels between services.</p>
+        
+        <div class="visual-diagram">
+            <div class="node">Client (Swagger/Postman)</div>
+            <div class="connector-v"></div>
+            <div class="label">REST / GraphQL</div>
+            <div class="node">API Service (8081)</div>
+            
+            <div class="row">
+                <div class="stack">
+                    <div class="connector-v"></div>
+                    <div class="label">NATS (Sync)</div>
+                    <div class="node secondary">Data Service (8082)</div>
+                    <div class="connector-v"></div>
+                    <div class="node db">PostgreSQL (R2DBC)</div>
+                </div>
+                
+                <div class="stack">
+                    <div class="connector-v"></div>
+                    <div class="label">Direct Read</div>
+                    <div class="node db">MongoDB (Read Model)</div>
+                </div>
+
+                <div class="stack">
+                    <div class="connector-v"></div>
+                    <div class="label">Kafka (Async)</div>
+                    <div class="node secondary">Notif Service (8083)</div>
+                    <div class="connector-v"></div>
+                    <div class="node db">Mongo (Audit Logs)</div>
+                </div>
+            </div>
+        </div>
+
+        <p><strong>Key Principles:</strong>
+            </p><ul>
+                <li><strong>Decoupling:</strong> Services communicate via message brokers (NATS/Kafka) to avoid tight coupling.</li>
+                <li><strong>Data Sovereignty:</strong> Data Service owns the SQL System of Record; API Service owns the NoSQL Read Model.</li>
+                <li><strong>Reactive:</strong> Use of R2DBC and non-blocking I/O for high throughput.</li>
+            </ul>
+        <p></p>
+
+        <h3>1.2 Low-Level Design (LLD) - Service Internals</h3>
+        <p>Internal package structure and flow for the <strong>API Service</strong>:</p>
+        
+        <div class="visual-diagram">
+            <div class="node">REST Controller / GraphQL Resolver</div>
+            <div class="connector-v"></div>
+            <div class="node">Business Logic (Service Layer)</div>
+            
+            <div class="row">
+                <div class="stack">
+                    <div class="connector-v"></div>
+                    <div class="label">Command</div>
+                    <div class="node secondary">NATS Client</div>
+                </div>
+                <div class="stack">
+                    <div class="connector-v"></div>
+                    <div class="label">Event</div>
+                    <div class="node secondary">Kafka Producer</div>
+                </div>
+                <div class="stack">
+                    <div class="connector-v"></div>
+                    <div class="label">Query</div>
+                    <div class="node secondary">Mongo Repository</div>
+                </div>
+            </div>
+        </div>
+
+        <h4>B. Data Model &amp; Schema</h4>
+        <ul>
+            <li><strong>PostgreSQL (SQL):</strong> 
+                <code>customer (id, email, mobile, full_name, created_at)</code>, 
+                <code>account (id, customer_id, account_num, type, balance)</code>.
+            </li>
+            <li><strong>MongoDB (NoSQL):</strong> 
+                <code>customer_profile { id, status, personal_info: {}, accounts: [] }</code>.
+            </li>
+        </ul>
+
+        <h4>C. Messaging Patterns</h4>
+        <ul>
+            <li><strong>NATS Topic (Synchronous Command):</strong> <code>data.customer.create</code> - Waits for DB confirmation.</li>
+            <li><strong>Kafka Topic (Asynchronous Event):</strong> <code>onboarding.events</code> - Broadcasts state changes to the ecosystem.</li>
+        </ul>
+
+        <h2>2. Tech Stack Requirements</h2>
+        <ul>
+            <li><strong>Language:</strong> Java 17</li>
+            <li><strong>Framework:</strong> Spring Boot 3.5.x</li>
+            <li><strong>Messaging:</strong>
+                <ul>
+                    <li><strong>NATS:</strong> For synchronous Request-Reply between API and Data services.</li>
+                    <li><strong>Kafka:</strong> For asynchronous events (e.g., notifying other services of state changes).</li>
+                </ul>
+            </li>
+            <li><strong>Databases:</strong>
+                <ul>
+                    <li><strong>PostgreSQL:</strong> Relational storage using <strong>R2DBC</strong> (Reactive).</li>
+                    <li><strong>MongoDB:</strong> Document store for the Read Model and logs.</li>
+                    <li><strong>Redis:</strong> For caching in the Data Service.</li>
+                </ul>
+            </li>
+            <li><strong>API:</strong>
+                <ul>
+                    <li><strong>REST:</strong> For mutations and state-changing operations.</li>
+                    <li><strong>GraphQL (Netflix DGS):</strong> For complex queries against the MongoDB Read Model.</li>
+                </ul>
+            </li>
+            <li><strong>Database Versioning:</strong> Liquibase for SQL schema migrations.</li>
+        </ul>
+
+        <h2>3. Service Breakdown</h2>
+
+        <h3>3.1 API Service (Gateway) - Port 8081</h3>
+        <ul>
+            <li>Entry point for REST (<code>POST /customers</code>, <code>POST /accounts</code>) and GraphQL.</li>
+            <li>Input validation and global error handling.</li>
+            <li>Orchestrates flows using NATS to call the Data Service.</li>
+            <li>Updates the MongoDB Read Model after successful persistence.</li>
+            <li>Publishes events to Kafka (e.g., <code>CUSTOMER_CREATED</code>, <code>ACCOUNT_OPENED</code>).</li>
+            <li>Mocks IDV (Identity Verification) logic.</li>
+        </ul>
+
+        <h3>3.2 Data Service (Persistence) - Port 8082</h3>
+        <ul>
+            <li>Subscribes to NATS subjects (e.g., <code>data.customer.create</code>).</li>
+            <li>Performs reactive CRUD operations on PostgreSQL using R2DBC.</li>
+            <li>Handles schema migrations via Liquibase.</li>
+            <li>Implements caching with Redis.</li>
+        </ul>
+
+        <h3>3.3 Notification Service - Port 8083</h3>
+        <ul>
+            <li>Consumes events from Kafka topics.</li>
+            <li>Renders email templates for Welcome and Account Opening notifications.</li>
+            <li>Mocks email sending (logs to console).</li>
+            <li>Persists notification history in MongoDB.</li>
+        </ul>
+
+        <h2>4. Implementation Tasks</h2>
+
+        <h3>Task 1: Customer Creation Flow</h3>
+        <ol>
+            <li><strong>API Service:</strong> Receive <code>POST /customers</code>.</li>
+            <li><strong>Deduplication:</strong> Check MongoDB if the email/mobile already exists.</li>
+            <li><strong>Persistence:</strong> Send NATS request to Data Service to insert into PostgreSQL.</li>
+            <li><strong>Sync:</strong> Update MongoDB Read Model with the saved data.</li>
+            <li><strong>Event:</strong> Publish <code>CUSTOMER_CREATED</code> to Kafka.</li>
+            <li><strong>Notification:</strong> Notification Service consumes the event and "sends" a Welcome Email.</li>
+        </ol>
+
+        <h3>Task 2: Account Opening Flow (IDV Passed)</h3>
+        <ol>
+            <li><strong>API Service:</strong> Receive <code>POST /accounts</code>.</li>
+            <li><strong>Validation:</strong> Verify Customer exists and IDV status is <code>PASSED</code> in MongoDB.</li>
+            <li><strong>Persistence:</strong> Send NATS request to Data Service to create account and log transaction in PostgreSQL.</li>
+            <li><strong>Sync:</strong> Update MongoDB with the new account number and application status.</li>
+            <li><strong>Event:</strong> Publish <code>ACCOUNT_OPENED</code> to Kafka.</li>
+        </ol>
+
+        <h3>Task 3: GraphQL Query</h3>
+        <ul>
+            <li>Implement a GraphQL resolver in the API Service to query the MongoDB Read Model.</li>
+            <li>The query should allow fetching a Customer by ID along with their associated Accounts without calling the Data Service.</li>
+        </ul>
+
+        <h2>5. Evaluation Criteria</h2>
+        <ul>
+            <li><strong>Correctness:</strong> Does the flow follow the sequence diagrams?</li>
+            <li><strong>Code Quality:</strong> Clean code, proper package structure, and adherence to Spring Boot best practices.</li>
+            <li><strong>Resiliency:</strong> Basic error handling and NATS/Kafka connection management.</li>
+            <li><strong>Performance:</strong> Effective use of the MongoDB Read Model for queries.</li>
+        </ul>
+
+        <div class="footer">
+            © 2026 Security Bank Corporation | Digital Banking Group
+        </div>
+    </div>
+
+
+</body></html>
