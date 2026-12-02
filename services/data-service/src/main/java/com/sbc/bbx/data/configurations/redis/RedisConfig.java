@@ -1,4 +1,4 @@
-package com.sbc.bbx.data.configurations;
+package com.sbc.bbx.data.configurations.redis;
 
 import org.springframework.context.annotation.Configuration;
 

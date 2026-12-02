@@ -22,14 +22,15 @@ spring:
 nats:
   enabled: true
   url: nats://localhost:4222
-  timeout: 5
-  write-timeout: 2
-  read-timeout: 2
-  ping-interval: 20
-  max-pings-out: 2
-  reconnect-wait: 2
-  max-reconnects: 60
+  timeout: 60
+  write-timeout: 61
+  read-timeout: 61
+  ping-interval: 60
+  max-pings-out: 5
+  reconnect-wait: 1
+  max-reconnects: -1
   reconnect-buffer-size: 8388608
+  reminder-timeout: 60
   subjects:
     customer-create: data.customer.create
     account-create: data.account.create
