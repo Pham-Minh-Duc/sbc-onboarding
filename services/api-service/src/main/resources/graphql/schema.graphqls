@@ -1,4 +1,26 @@
-# TODO: Define Customer and Account GraphQL types and queries according to Task 3.
 type Query {
     health(id: String): String
+    customer(id: ID!): Customer
+}
+
+type Customer {
+    id: ID!
+    status: String!
+    personalInfo: PersonalInfo!
+    accounts: [Account!]!
+    createdAt: String
+}
+
+type PersonalInfo {
+    fullName: String!
+    email: String!
+    mobile: String!
+}
+
+type Account {
+    id: ID!
+    accountNum: String!
+    type: String!
+    balance: Float!
+    createdAt: String
 }

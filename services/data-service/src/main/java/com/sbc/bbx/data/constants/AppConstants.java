@@ -1,10 +1,20 @@
 package com.sbc.bbx.data.constants;
 
-/**
- * TODO: Define domain constants, NATS subject keys, Kafka topic names, and status codes here.
- * Avoid scattering magic strings or magic numbers across services.
- */
 public final class AppConstants {
+
+    public static final String SUBJECT_CUSTOMER_CREATE = "customer-create";
+
+    public static final String HEADER_REQUEST_ID = "x-request-id";
+    public static final String HEADER_STATUS = "status";
+    public static final String HEADER_ERROR_CODE = "error-code";
+    public static final String HEADER_ERROR_MESSAGE = "error-message";
+
+    public static final String REPLY_STATUS_SUCCESS = "SUCCESS";
+    public static final String REPLY_STATUS_FAILED = "FAILED";
+
+    public static final String ERROR_VALIDATION = "VALIDATION_ERROR";
+    public static final String ERROR_DUPLICATE_CUSTOMER = "DUPLICATE_CUSTOMER";
+    public static final String ERROR_INTERNAL = "INTERNAL_ERROR";
 
     private AppConstants() {
     }

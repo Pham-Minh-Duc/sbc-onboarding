@@ -1,7 +1,7 @@
 package com.sbc.bbx.data.services;
 
-import com.sbc.bbx.data.models.dto.request.SampleRequest;
-import com.sbc.bbx.data.models.dto.response.SampleResponse;
+import com.sbc.bbx.data.models.dto.request.CustomerCreateCommand;
+import com.sbc.bbx.data.models.dto.response.CustomerCreatedReply;
 import reactor.core.publisher.Mono;
 
 /**
@@ -9,5 +9,5 @@ import reactor.core.publisher.Mono;
  */
 public interface SampleService {
 
-    Mono<SampleResponse> process(SampleRequest request);
+    Mono<CustomerCreatedReply> process(CustomerCreateCommand request);
 }

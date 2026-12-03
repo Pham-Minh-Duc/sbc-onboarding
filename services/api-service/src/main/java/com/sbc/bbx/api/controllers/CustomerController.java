@@ -1,8 +1,8 @@
 package com.sbc.bbx.api.controllers;
 
-import com.sbc.bbx.api.models.dto.request.SampleRequest;
-import com.sbc.bbx.api.models.dto.response.SampleResponse;
-import com.sbc.bbx.api.services.SampleService;
+import com.sbc.bbx.api.models.dto.request.CreateCustomerRequest;
+import com.sbc.bbx.api.models.dto.response.CustomerResponse;
+import com.sbc.bbx.api.services.CustomerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,16 +18,15 @@ import reactor.core.publisher.Mono;
  * Do NOT put business logic or repository calls in Controllers.
  */
 @RestController
-@RequestMapping("/api/v1/samples")
+@RequestMapping("/customers")
 @RequiredArgsConstructor
-public class SampleController {
+public class CustomerController {
 
-    private final SampleService sampleService;
+    private final CustomerService customerService;
 
     @PostMapping
-    public Mono<ResponseEntity<SampleResponse>> handleRequest(@Valid @RequestBody SampleRequest request) {
-        // TODO: Rename endpoints and DTOs per challenge spec (e.g., POST /customers, POST /accounts).
-        return sampleService.process(request)
+    public Mono<ResponseEntity<CustomerResponse>> create(@Valid @RequestBody CreateCustomerRequest request) {
+        return customerService.createCustomer(request)
                 .map(response -> ResponseEntity.status(HttpStatus.CREATED).body(response));
     }
 }

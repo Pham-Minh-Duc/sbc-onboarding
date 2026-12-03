@@ -1,19 +1,18 @@
 package com.sbc.bbx.data.models.dto.response;
 
+import java.time.Instant;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * TODO: Replace or add *Response classes (SBC naming uses *Response, *Item, *View).
- */
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class SampleResponse {
+public class CustomerCreatedReply {
 
     private String id;
-    private String status;
+    private String email;
+    private String mobile;
+    private String fullName;
+    private Instant createdAt;
 }

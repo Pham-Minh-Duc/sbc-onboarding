@@ -1,0 +1,60 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-account
+      author: pham minh duc
+      changes:
+        - createTable:
+            tableName: account
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: customer_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: account_num
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: balance
+                  type: NUMERIC(19,2)
+                  defaultValueNumeric: 0.00
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMPTZ
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: account
+            baseColumnNames: customer_id
+            referencedTableName: customer
+            referencedColumnNames: id
+            constraintName: fk_account_customer
+        - addUniqueConstraint:
+            tableName: account
+            columnNames: account_num
+            constraintName: uq_account_num
+        - addUniqueConstraint:
+            tableName: account
+            columnNames: customer_id
+            constraintName: uq_account_customer
+        - sql:
+            sql: ALTER TABLE account ADD CONSTRAINT ck_account_type CHECK (type IN ('SAVINGS','CURRENT'))
+      rollback:
+        - dropTable:
+            tableName: account

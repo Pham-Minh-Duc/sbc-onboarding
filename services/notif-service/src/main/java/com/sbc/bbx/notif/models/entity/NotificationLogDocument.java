@@ -1,4 +1,4 @@
-package com.sbc.bbx.api.models.entity;
+package com.sbc.bbx.notif.models.entity;
 
 import lombok.Data;
 import org.springframework.data.annotation.Id;
@@ -9,7 +9,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
  */
 @Data
 @Document(collection = "sample_collection")
-public class SampleDocument {
+public class NotificationLogDocument {
 
     @Id
     private String id;

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-public class SampleKafkaMessaging {
+public class OnboardingEventConsumer {
 
     private final KafkaTemplate<String, String> kafkaTemplate;
 

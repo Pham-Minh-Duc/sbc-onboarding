@@ -1,39 +1,65 @@
 package com.sbc.bbx.blueprint.exceptions;
 
-import com.sbc.bbx.blueprint.models.ApiErrorResponse;
 import com.sbc.bbx.api.exceptions.BusinessException;
+import com.sbc.bbx.blueprint.models.ApiErrorDetail;
+import com.sbc.bbx.blueprint.models.ApiErrorResponse;
 import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.support.WebExchangeBindException;
+import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-/**
- * Cross-cutting exception handler mirroring SBC blueprint error handling.
- * TODO: Add handlers for specific domain exceptions (e.g. 409 Conflict, 422 Unprocessable Entity).
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final String HEADER_REQUEST_ID = "x-request-id";
+
     @ExceptionHandler(BusinessException.class)
-    public Mono<ResponseEntity<ApiErrorResponse>> handleBusinessException(BusinessException ex) {
-        ApiErrorResponse body = ApiErrorResponse.builder()
-                .code(ex.getErrorCode())
-                .message(ex.getMessage())
-                .timestamp(Instant.now())
-                .build();
-        return Mono.just(ResponseEntity.status(ex.getStatus()).body(body));
+    public Mono<ResponseEntity<ApiErrorResponse>> handleBusinessException(
+            BusinessException ex, ServerWebExchange exchange) {
+        return Mono.just(ResponseEntity.status(ex.getStatus())
+                .body(build(ex.getErrorCode(), ex.getMessage(), ex.getDetails(), exchange)));
+    }
+
+    @ExceptionHandler(DuplicateKeyException.class)
+    public Mono<ResponseEntity<ApiErrorResponse>> handleDuplicateKey(
+            DuplicateKeyException ex, ServerWebExchange exchange) {
+        return Mono.just(ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(build("DUPLICATE_CUSTOMER", "Customer already exists", List.of(), exchange)));
     }
 
     @ExceptionHandler(WebExchangeBindException.class)
-    public Mono<ResponseEntity<ApiErrorResponse>> handleValidationException(WebExchangeBindException ex) {
-        ApiErrorResponse body = ApiErrorResponse.builder()
-                .code("VALIDATION_ERROR")
-                .message(ex.getMessage())
+    public Mono<ResponseEntity<ApiErrorResponse>> handleValidationException(
+            WebExchangeBindException ex, ServerWebExchange exchange) {
+        List<ApiErrorDetail> details = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> new ApiErrorDetail(
+                        error.getField(),
+                        error.getRejectedValue() == null
+                                ? null
+                                : String.valueOf(error.getRejectedValue())))
+                .toList();
+        return Mono.just(ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(build("VALIDATION_ERROR", "Request validation failed", details, exchange)));
+    }
+
+    private ApiErrorResponse build(
+            String code, String message, List<ApiErrorDetail> details, ServerWebExchange exchange) {
+        String traceId = exchange.getRequest().getHeaders().getFirst(HEADER_REQUEST_ID);
+        if (traceId == null || traceId.isBlank()) {
+            traceId = UUID.randomUUID().toString();
+        }
+        return ApiErrorResponse.builder()
+                .code(code)
+                .message(message)
+                .traceId(traceId)
                 .timestamp(Instant.now())
+                .details(details)
                 .build();
-        return Mono.just(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body));
     }
 }

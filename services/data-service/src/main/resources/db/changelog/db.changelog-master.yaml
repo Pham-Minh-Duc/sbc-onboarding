@@ -3,3 +3,13 @@ databaseChangeLog:
   # - customer (id, email, mobile, full_name, created_at)
   # - account (id, customer_id, account_num, type, balance)
   # - transaction_log (id, account_id, action, created_at)
+  - include:
+      file: changes/001-create-customer.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/002-create-account.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/003-create-transaction-log.yaml
+      relativeToChangelogFile: true
+

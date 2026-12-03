@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
+
 /**
  * TODO: Replace or add *Response classes (SBC naming uses *Response, *Item, *View).
  */
@@ -12,8 +14,12 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class SampleResponse {
+public class CustomerResponse {
 
     private String id;
+    private String email;
+    private String mobile;
+    private String fullName;
     private String status;
+    private Instant createdAt;
 }

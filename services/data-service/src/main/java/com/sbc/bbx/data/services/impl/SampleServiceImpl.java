@@ -1,7 +1,7 @@
 package com.sbc.bbx.data.services.impl;
 
-import com.sbc.bbx.data.models.dto.request.SampleRequest;
-import com.sbc.bbx.data.models.dto.response.SampleResponse;
+import com.sbc.bbx.data.models.dto.request.CustomerCreateCommand;
+import com.sbc.bbx.data.models.dto.response.CustomerCreatedReply;
 import com.sbc.bbx.data.services.SampleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import reactor.core.publisher.Mono;
 public class SampleServiceImpl implements SampleService {
 
     @Override
-    public Mono<SampleResponse> process(SampleRequest request) {
+    public Mono<CustomerCreatedReply> process(CustomerCreateCommand request) {
         // TODO: Implement step-by-step flow according to the sequence diagram.
         return Mono.error(new UnsupportedOperationException("TODO: implement service business logic"));
     }

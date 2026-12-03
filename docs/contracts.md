@@ -492,3 +492,10 @@ Không tìm thấy → `data.customer = null`, `errors[0].extensions.code = "CUS
 | accounts | embedded array, 1 document = đủ response |
 | balance | `Float` cho đơn giản; nếu cần chính xác tuyệt đối thì đổi sang scalar `BigDecimal` (cần extended scalar) |
 | N+1 | không có, vì accounts nằm trong cùng document |
+
+
+
+
+
+reactive -> webclient
+ add feature: edit, delete for api-service, data-service
