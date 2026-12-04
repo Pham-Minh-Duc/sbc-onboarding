@@ -8,12 +8,12 @@
         <groupId>com.sbc.bbx</groupId>
         <artifactId>ojt-starter-parent</artifactId>
         <version>1.0.0</version>
-        <relativePath/>
+        <relativePath>../../pom.xml</relativePath>
     </parent>
 
-    <artifactId>notif-service</artifactId>
+    <artifactId>api-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>notif-service</name>
+    <name>api-service</name>
     <description>SBC OJT microservice generated from bbx-ojt-blueprint</description>
 
     <dependencies>
@@ -25,6 +25,18 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.owasp.esapi</groupId>
+            <artifactId>esapi</artifactId>
+            <version>2.7.0.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
@@ -41,6 +53,21 @@
         <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.netflix.graphql.dgs</groupId>
+            <artifactId>graphql-dgs-spring-graphql-starter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.nats</groupId>
+            <artifactId>jnats</artifactId>
         </dependency>
 
         <dependency>
