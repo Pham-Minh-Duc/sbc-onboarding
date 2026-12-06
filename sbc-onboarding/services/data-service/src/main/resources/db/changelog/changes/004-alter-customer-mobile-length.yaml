@@ -1,0 +1,10 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: 004-alter-customer-mobile-length
+      author: pham minh duc
+      changes:
+        - modifyDataType:
+            tableName: customer
+            columnName: mobile
+            newDataType: VARCHAR(20)

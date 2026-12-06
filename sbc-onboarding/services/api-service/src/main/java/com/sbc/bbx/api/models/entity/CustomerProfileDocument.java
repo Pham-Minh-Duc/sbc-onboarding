@@ -19,15 +19,10 @@ public class CustomerProfileDocument {
 
     @Id
     private String id;
-
     private String status;
-
     @Field("personal_info")
     private PersonalInfo personalInfo;
-
     private List<AccountInfo> accounts = new ArrayList<>();
-
     private Instant createdAt;
-
     private Instant updatedAt;
 }

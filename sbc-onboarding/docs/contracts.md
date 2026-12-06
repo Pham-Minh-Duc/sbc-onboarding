@@ -211,7 +211,7 @@ Ghi chú: data-service chỉ ghi PostgreSQL. Việc kiểm tra IDV / đã có ac
 
 |      Tình huống        | HTTP trả về client |
 |------------------------|--------------------|
-| reply `status=SUCCESS` |      201           |
+| reply `status=SUCCESS` | 201           |
 | reply `status=FAILED` + `DUPLICATE_CUSTOMER` | 409 |
 | reply `status=FAILED` + 3 mã 422 | 422 |
 | reply `status=FAILED` + mã khác | 502 `DATA_SERVICE_ERROR` |

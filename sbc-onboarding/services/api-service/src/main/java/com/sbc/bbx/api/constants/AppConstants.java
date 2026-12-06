@@ -10,6 +10,7 @@ public final class AppConstants {
     public static final String COLLECTION_CUSTOMER_PROFILE = "customer_profile";
 
     public static final String SUBJECT_CUSTOMER_CREATE = "customer-create";
+    public static final String SUBJECT_ACCOUNT_CREATE = "account-create";
 
     public static final String HEADER_REQUEST_ID = "x-request-id";
     public static final String HEADER_STATUS = "status";
@@ -27,6 +28,11 @@ public final class AppConstants {
     public static final String ERROR_DATA_SERVICE = "DATA_SERVICE_ERROR";
     public static final String ERROR_DATA_SERVICE_TIMEOUT = "DATA_SERVICE_TIMEOUT";
     public static final String ERROR_INTERNAL = "INTERNAL_ERROR";
+
+    public static final String TOPIC_ONBOARDING_EVENTS = "onboarding.events";
+    public static final String EVENT_CUSTOMER_CREATED = "CUSTOMER_CREATED";
+    public static final String EVENT_ACCOUNT_OPENED = "ACCOUNT_OPENED";
+    public static final int EVENT_VERSION = 1;
 
     private AppConstants() {}
 }

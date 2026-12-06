@@ -16,7 +16,7 @@ public class CreateCustomerRequest {
 
     @NotBlank(message = "email must not be blank")
     @Email(message = "email must be a valid address")
-    @Size(max = 100, message = "email must be at most 100 character")
+    @Size(max = 255, message = "email must be at most 255 character")
     private String email;
 
     @NotBlank(message = "mobile must not be blank")
@@ -24,6 +24,6 @@ public class CreateCustomerRequest {
     private String mobile;
 
     @NotBlank(message = "fullName must not be blank")
-    @Size(min = 1, max = 100, message = "fullName must be between 1 and 100 characters")
+    @Size(max = 100, message = "fullName must be between 1 and 100 characters")
     private String fullName;
 }

@@ -9,6 +9,5 @@ import reactor.core.publisher.Mono;
  */
 public interface CustomerProfileRepository extends ReactiveMongoRepository<CustomerProfileDocument, String> {
     Mono<Boolean> existsByPersonalInfoEmail(String email);
-
     Mono<Boolean> existsByPersonalInfoMobile(String mobile);
 }

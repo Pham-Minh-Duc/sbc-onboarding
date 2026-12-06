@@ -16,6 +16,14 @@ public final class AppConstants {
     public static final String ERROR_DUPLICATE_CUSTOMER = "DUPLICATE_CUSTOMER";
     public static final String ERROR_INTERNAL = "INTERNAL_ERROR";
 
+    public static final String SUBJECT_ACCOUNT_CREATE = "account-create";
+
+    public static final String ERROR_CUSTOMER_NOT_FOUND = "CUSTOMER_NOT_FOUND";
+    public static final String ERROR_IDV_NOT_PASSED = "IDV_NOT_PASSED";
+    public static final String ERROR_ACCOUNT_ALREADY_EXISTS = "ACCOUNT_ALREADY_EXISTS";
+
+    public static final String ACTION_ACCOUNT_OPENED = "ACCOUNT_OPENED";
+
     private AppConstants() {
     }
 }

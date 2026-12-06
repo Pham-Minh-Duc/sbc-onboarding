@@ -7,6 +7,8 @@ import com.sbc.bbx.api.constants.AppConstants;
 import com.sbc.bbx.api.exceptions.BusinessException;
 import com.sbc.bbx.api.models.dto.request.CreateCustomerRequest;
 import com.sbc.bbx.api.models.dto.response.CustomerCreatedReply;
+import com.sbc.bbx.api.models.dto.request.CreateAccountRequest;
+import com.sbc.bbx.api.models.dto.response.AccountCreatedReply;
 import io.nats.client.Connection;
 import io.nats.client.JetStreamStatusException;
 import io.nats.client.Message;
@@ -140,5 +142,65 @@ public class DataServiceGatewayImpl implements DataServiceGateway {
             throw new IllegalStateException("Missing configuration: nats.subjects." + key);
         }
         return subject;
+    }
+
+
+    @Override
+    public Mono<AccountCreatedReply> createAccount(CreateAccountRequest request) {
+        String subject = resolveSubject(AppConstants.SUBJECT_ACCOUNT_CREATE);
+        String requestId = UUID.randomUUID().toString();
+        Duration timeout = Duration.ofMillis(natsConfigs.getRequestTimeoutMs());
+
+        byte[] payload;
+        try {
+            payload = objectMapper.writeValueAsBytes(request);
+        } catch (IOException e) {
+            return Mono.error(new BusinessException(
+                    AppConstants.ERROR_INTERNAL,
+                    "Cannot serialize account request",
+                    HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+
+        Headers headers = new Headers().add(AppConstants.HEADER_REQUEST_ID, requestId);
+        logger.info(Logger.EVENT_SUCCESS,
+                "NATS request subject=" + subject + " requestId=" + requestId);
+
+        return Mono.fromFuture(
+                        () -> natsConnection.requestWithTimeout(subject, headers, payload, timeout))
+                .flatMap(this::toAccountReply)
+                .onErrorMap(this::toGatewayException);
+    }
+
+    private Mono<AccountCreatedReply> toAccountReply(Message message) {
+        Headers replyHeaders = message.getHeaders();
+        String status =
+                replyHeaders == null ? null : replyHeaders.getFirst(AppConstants.HEADER_STATUS);
+
+        if (AppConstants.REPLY_STATUS_FAILED.equalsIgnoreCase(status)) {
+            return Mono.error(toBusinessException(replyHeaders));
+        }
+        if (!AppConstants.REPLY_STATUS_SUCCESS.equalsIgnoreCase(status)) {
+            return Mono.error(new BusinessException(
+                    AppConstants.ERROR_DATA_SERVICE,
+                    "Invalid reply from data service",
+                    HttpStatus.BAD_GATEWAY));
+        }
+
+        try {
+            AccountCreatedReply reply =
+                    objectMapper.readValue(message.getData(), AccountCreatedReply.class);
+            if (reply.getId() == null || reply.getId().isBlank()) {
+                return Mono.error(new BusinessException(
+                        AppConstants.ERROR_DATA_SERVICE,
+                        "Data service reply has no account id",
+                        HttpStatus.BAD_GATEWAY));
+            }
+            return Mono.just(reply);
+        } catch (IOException e) {
+            return Mono.error(new BusinessException(
+                    AppConstants.ERROR_DATA_SERVICE,
+                    "Malformed reply from data service",
+                    HttpStatus.BAD_GATEWAY));
+        }
     }
 }

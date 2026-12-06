@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.support.WebExchangeBindException;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -46,6 +47,18 @@ public class GlobalExceptionHandler {
                 .toList();
         return Mono.just(ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(build("VALIDATION_ERROR", "Request validation failed", details, exchange)));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public Mono<ResponseEntity<ApiErrorResponse>> handleResponseStatusException(
+            ResponseStatusException ex, ServerWebExchange exchange) {
+        HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
+        String code = status == HttpStatus.NOT_FOUND ? "RESOURCE_NOT_FOUND" : "INTERNAL_ERROR";
+        String message = status == HttpStatus.NOT_FOUND
+                ? "Resource not found"
+                : ex.getReason();
+        return Mono.just(ResponseEntity.status(ex.getStatusCode())
+                .body(build(code, message, List.of(), exchange)));
     }
 
     private ApiErrorResponse build(

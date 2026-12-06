@@ -12,6 +12,8 @@ import com.sbc.bbx.api.models.entity.CustomerProfileDocument;
 import com.sbc.bbx.api.models.entity.PersonalInfo;
 import com.sbc.bbx.api.repositories.CustomerProfileRepository;
 import com.sbc.bbx.api.services.CustomerService;
+import com.sbc.bbx.api.messaging.OnboardingEventPublisher;
+import com.sbc.bbx.api.models.dto.event.CustomerCreatedEventData;
 import com.sbc.bbx.blueprint.models.ApiErrorDetail;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -35,13 +37,14 @@ public class CustomerServiceImpl implements CustomerService {
     private final CustomerProfileRepository customerProfileRepository;
     private final CustomerMapper customerMapper;
     private final DataServiceGateway dataServiceGateway;
+    private final OnboardingEventPublisher onboardingEventPublisher;
 
     @Override
     public Mono<CustomerResponse> createCustomer(CreateCustomerRequest request) {
         return assertNotDuplicate(request)
                 .then(dataServiceGateway.createCustomer(request))
                 .flatMap(reply -> customerProfileRepository.save(buildProfile(request, reply)))
-                .map(customerMapper::toResponse)
+                .map(document -> toResponseAndPublish(document))
                 .onErrorMap(DuplicateKeyException.class, ex -> new BusinessException(
                         AppConstants.ERROR_DUPLICATE_CUSTOMER,
                         "Customer already exists",
@@ -72,6 +75,22 @@ public class CustomerServiceImpl implements CustomerService {
                             HttpStatus.CONFLICT,
                             details));
                 });
+    }
+
+    private CustomerResponse toResponseAndPublish(CustomerProfileDocument document) {
+        CustomerResponse response = customerMapper.toResponse(document);
+
+        CustomerCreatedEventData data = CustomerCreatedEventData.builder()
+                .customerId(document.getId())
+                .email(document.getPersonalInfo().getEmail())
+                .mobile(document.getPersonalInfo().getMobile())
+                .fullName(document.getPersonalInfo().getFullName())
+                .status(document.getStatus())
+                .build();
+
+        onboardingEventPublisher.publish(
+                AppConstants.EVENT_CUSTOMER_CREATED, document.getId(), data);
+        return response;
     }
 
     private CustomerProfileDocument buildProfile(

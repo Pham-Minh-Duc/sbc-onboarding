@@ -1,5 +1,6 @@
 package com.sbc.bbx.api.models.entity;
 
+import lombok.Builder;
 import lombok.Data;
 
 @Data
