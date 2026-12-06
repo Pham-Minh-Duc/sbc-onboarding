@@ -1,0 +1,42 @@
+@RestController = @Controller + @ResponseBody (Thường dùng cho REST API)
+	@Controller: đánh dấu class là một Spring MVC Controller để xử lý HTTP request.
+	@ResponseBody: giá trị trả về của các method sẽ được ghi trực tiếp vào HTTP response body thay vì tìm View (JSP, Thymeleaf,...).
+Spring MVC Controller: một class chịu trách nhiệm nhận request từ client, xử lý request và trả response về  cho client trong mô hình MVC (Model - View - Controller).
+@Controller: Thường dùng cho ứng dụng web có giao diện
+@RequestMapping("/customers"): dùng để định nghĩa URL (endpoint) mà controller hoặc method sẽ xử lý.
+
+@GetMapping
+@PostMapping
+@PutMapping
+@DeleteMapping
+@PatchMapping
+=> đều là các phiên bản chuyên biệt của @RequestMapping.
+
+@RequiredArgsConstructor = Lombok tự tạo constructor cho tất cả các field final (và @NonNull), rất hay dùng trong Spring Boot để thực hiện Constructor Injection thay cho @Autowired field injection.
+
+@RequestBody dùng để lấy dữ liệu từ phần body của HTTP request và chuyển thành Java.
+@RequestParam lấy từ query string
+@PathVariable lấy từ path URL.
+
+=> @RequestParam → lấy dữ liệu từ ?id=1
+   @PathVariable → lấy dữ liệu từ /customers/1
+   @RequestBody → lấy dữ liệu từ JSON/XML trong body request và convert thành object Java.
+
+@Valid: kiểm tra object đó có thỏa các rule validation (@NotBlank, @Email, @Min, ...) hay không trước khi xử lý.
+@Data: auto generate @Getter, @Setter, @ToString, @EqualAndHashCode, @RequiredArgsConstructor.
+@ToString: auto create public String toString()
+	exclude: loại trừ fields khỏi toString()
+	of: chỉ in đúng trường liệt kê
+	includeFieldsNames = false: chỉ in giá trị trường, skip tên trường
+	callSuper = true: gọi super.toString()
+@EqualsAndHashCode = equals(Object other) + hashCode()
+	equals(Object o): So sánh từng trường theo quy tắc của Lombok (kèm kiểm tra kiểu tương thích canEqual).
+	hashCode(): Tính mã băm từ các trường được chọn—luôn đảm bảo nguyên tắc Java: nếu a.equals(b) là true thì a.hashCode() == b.hashCode().
+of: Chỉ chọn các trường cụ thể để tính equals và hashCode.
+exclude: Loại trừ một số trường khỏi việc so sánh/tính hash.
+onlyExplicitlyIncluded = true kết hợp @EqualsAndHashCode.Include: Chỉ tính các trường được đánh dấu rõ ràng (cách viết rõ ràng, dễ kiểm soát nhất).
+callSuper = true (hoặc false): Quyết định có đưa các trường của superclass vào hay không.
+@Document thường dùng trong spring data mongoDB => đánh dấu 1 class java là 1 collection.
+@Field là annotation của spring data mongoDB, dùng để config cách 1 thuộc tính trong java class được map vào field trong document mongoDB.
+@Mapper là annotation của mapstruct, dùng đánh dấu 1 interface là mapper, là class dùng chuyển đổi dữ liệu giữa các object.
+@Mapping là annotation của MapStruct, chỉ định cách ánh xạ(mapping) dữ liệu giữa 2 object khi tên field khác nhau hoặc cần xử lý đặc biệt.
