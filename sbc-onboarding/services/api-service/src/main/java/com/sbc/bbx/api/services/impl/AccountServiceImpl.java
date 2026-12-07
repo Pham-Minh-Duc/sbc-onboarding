@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.services.impl;
-
+//luồng mở account: đọc read model → validate (PASSED, chưa có account) → NATS tạo account → cập nhật accounts[] trong Mongo → publish ACCOUNT_OPENED.
 import com.sbc.bbx.api.connectors.DataServiceGateway;
 import com.sbc.bbx.api.constants.AppConstants;
 import com.sbc.bbx.api.exceptions.BusinessException;

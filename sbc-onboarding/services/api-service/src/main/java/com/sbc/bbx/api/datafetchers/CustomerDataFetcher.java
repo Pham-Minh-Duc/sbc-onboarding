@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.datafetchers;
-
+//Tầng GraphQL (thư viện Netflix DGS) — chỉ đọc MongoDB
 import com.netflix.graphql.dgs.DgsComponent;
 import com.netflix.graphql.dgs.DgsData;
 import com.netflix.graphql.dgs.DgsDataFetchingEnvironment;

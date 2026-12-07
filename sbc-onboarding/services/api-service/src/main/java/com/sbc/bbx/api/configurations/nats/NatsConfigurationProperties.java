@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.configurations.nats;
-
+//Bind nhóm config nats.* trong application.yml thành object (url, timeout, subjects, queueGroup, requestTimeoutMs...)
 import lombok.Data;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;

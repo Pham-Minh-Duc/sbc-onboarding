@@ -1,0 +1,9 @@
+Interface = “làm gì”.
+Impl = “làm như thế nào”.
+Controller chỉ nên biết “làm gì”.
+
+Trace = truy vết / theo dấu một request khi nó đi qua nhiều service, để biết:
+- request bắt đầu ở đâu
+- đi qua service nào
+- dừng/lỗi ở đâu
+- mất bao lâu

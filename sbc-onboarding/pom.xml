@@ -1,39 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--namespace mặc định của Maven POM -> các thẻ được hiểu là thẻ của maven-->
+<!--khai báo prefix xsi để dùng các thuộc tính kiểu XML Schema-->
+<!--xsi:schemaLocation: chir ra schema XSD co namespace trên .../maven-4.0.0.xsd. idE dùng để validate/ gợi ý, Maven không phụ thuộc chính vào nó-->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<!--phiên bản schema POM-->
     <modelVersion>4.0.0</modelVersion>
-
+<!--khai báo POM cha để kế thừa config/version-->
     <parent>
+<!--tên nhóm/ tổ chức của project-->
         <groupId>org.springframework.boot</groupId>
+<!--tên của project/artifact/module-->
         <artifactId>spring-boot-starter-parent</artifactId>
+<!--version của project/artifact-->
         <version>3.5.16</version>
+<!--đường dẫn tới file pom.xml của cha trên máy-->
+<!--rỗng -> không tìm ở local, chỉ tìm ở repo-->
         <relativePath/>
     </parent>
 
     <groupId>com.sbc.bbx</groupId>
     <artifactId>sbc-onboarding</artifactId>
     <version>1.0.0</version>
+<!--kiểu đóng gói. pom = pom cha/aggregator, mặc định là jar-->
     <packaging>pom</packaging>
-
+<!--danh sách các modules con-->
     <modules>
         <module>services/api-service</module>
         <module>services/data-service</module>
         <module>services/notif-service</module>
     </modules>
-
+<!--Tên hiển thị dễ đọc của project.-->
     <name>sbc-onboarding</name>
+<!--Mô tả ngắn project làm gì.-->
     <description>
         OJT training parent POM mirroring SBC bbx-starter-parent dependency and plugin management
         using Maven Central artifacts only.
     </description>
-
+<!--Nơi khai báo biến để tái dùng bằng ${ten_bien}.-->
     <properties>
         <java.version>17</java.version>
+<!--Phiên bản Java của source code-->
         <maven.compiler.source>17</maven.compiler.source>
+<!--Phiên bản Java của bytecode output-->
         <maven.compiler.target>17</maven.compiler.target>
+<!--Encoding khi đọc/biên dịch source (UTF-8)-->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-
+<!--Tên biến tự đặt để lưu version DGS.-->
         <graphql-dgs-platform-dependencies.version>10.2.0</graphql-dgs-platform-dependencies.version>
         <jnats.version>2.20.2</jnats.version>
         <mapstruct.version>1.6.3</mapstruct.version>
@@ -41,14 +55,18 @@
         <springdoc.version>2.8.6</springdoc.version>
         <esapi.version>2.7.0.0</esapi.version>
     </properties>
-
+<!--Khai báo version/quy tắc dependency tập trung; chưa tự động thêm dependency vào module con-->
     <dependencyManagement>
+<!--Danh sách dependency thực sự được khai báo/sử dụng-->
         <dependencies>
+<!--Một dependency cụ thể (thư viện)-->
             <dependency>
                 <groupId>com.netflix.graphql.dgs</groupId>
                 <artifactId>graphql-dgs-platform-dependencies</artifactId>
                 <version>${graphql-dgs-platform-dependencies.version}</version>
+<!--Kiểu artifact. Thường jar; pom dùng khi import BOM-->
                 <type>pom</type>
+<!--Phạm vi dùng dependency (compile, test, runtime, provided...). import dùng trong dependencyManagement để nhập BOM-->
                 <scope>import</scope>
             </dependency>
 
@@ -79,6 +97,7 @@
                 <groupId>org.owasp.esapi</groupId>
                 <artifactId>esapi</artifactId>
                 <version>${esapi.version}</version>
+<!--Loại bỏ dependency con (transitive) không muốn kéo theo-->
                 <exclusions>
                     <exclusion>
                         <groupId>commons-logging</groupId>
@@ -88,28 +107,34 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
-
+<!--Cấu hình phần build của project-->
     <build>
+<!--Khai báo version/cấu hình plugin tập trung cho module con-->
         <pluginManagement>
+<!--Plugin thực sự được dùng/cấu hình-->
             <plugins>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
+<!--Cấu hình chi tiết cho một plugin-->
                     <configuration>
                         <source>${java.version}</source>
                         <target>${java.version}</target>
+<!--Danh sách annotation processor cho compiler (vd Lombok, MapStruct)-->
+<!--annotation processor: chương trình chạy lúc compile-->
                         <annotationProcessorPaths>
-                            <path>
+<!--Một processor cụ thể trong annotationProcessorPaths-->
+                            <path><!--Chạy Lombok, sinh getter/setter/builder/constructor từ @Data, @Builder…-->
                                 <groupId>org.projectlombok</groupId>
                                 <artifactId>lombok</artifactId>
                                 <version>${lombok.version}</version>
                             </path>
-                            <path>
+                            <path><!--Chạy MapStruct, đọc @Mapper và sinh CustomerMapperImpl-->
                                 <groupId>org.mapstruct</groupId>
                                 <artifactId>mapstruct-processor</artifactId>
                                 <version>${mapstruct.version}</version>
                             </path>
-                            <path>
+                            <path><!--Cầu nối để MapStruct nhìn thấy code do Lombok sinh ra trong cùng lần compile-->
                                 <groupId>org.projectlombok</groupId>
                                 <artifactId>lombok-mapstruct-binding</artifactId>
                                 <version>${lombok-mapstruct-binding.version}</version>

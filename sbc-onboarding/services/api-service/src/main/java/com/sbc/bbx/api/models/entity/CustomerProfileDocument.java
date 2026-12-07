@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.models.entity;
-
+//document Mongo customer_profile (read model)
 import com.sbc.bbx.api.constants.AppConstants;
 import lombok.Data;
 import org.springframework.data.annotation.Id;

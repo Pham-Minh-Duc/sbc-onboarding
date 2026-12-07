@@ -17,6 +17,12 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 @RestControllerAdvice
+//"bắt" mọi exception và trả JSON lỗi chuẩn ApiErrorResponse. Xử lý:
+//BusinessException → status tương ứng (409/422...).
+//DuplicateKeyException → 409.
+//WebExchangeBindException → 400 VALIDATION_ERROR kèm details.
+//ResponseStatusException → 404 RESOURCE_NOT_FOUND.
+//Lấy x-request-id (hoặc tự sinh) làm traceId.
 public class GlobalExceptionHandler {
 
     private static final String HEADER_REQUEST_ID = "x-request-id";

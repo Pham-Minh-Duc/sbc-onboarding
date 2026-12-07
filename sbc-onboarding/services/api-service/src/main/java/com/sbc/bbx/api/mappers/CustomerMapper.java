@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.mappers;
-
+//MapStruct mapper: chuyển CustomerProfileDocument (entity Mongo) → CustomerResponse (DTO trả client). Lúc compile MapStruct tự sinh class CustomerMapperImpl.
 import com.sbc.bbx.api.models.dto.response.CustomerResponse;
 import com.sbc.bbx.api.models.entity.CustomerProfileDocument;
 import org.mapstruct.Mapper;

@@ -40,3 +40,16 @@ callSuper = true (hoặc false): Quyết định có đưa các trường của 
 @Field là annotation của spring data mongoDB, dùng để config cách 1 thuộc tính trong java class được map vào field trong document mongoDB.
 @Mapper là annotation của mapstruct, dùng đánh dấu 1 interface là mapper, là class dùng chuyển đổi dữ liệu giữa các object.
 @Mapping là annotation của MapStruct, chỉ định cách ánh xạ(mapping) dữ liệu giữa 2 object khi tên field khác nhau hoặc cần xử lý đặc biệt.
+
+----------------------------------------------------------------------------------------------------------------
+- database transaction -> 1 service ổn
+- microservice -> n db khác nhau -> saga
+    - saga: một chuỗi các transaction cục bộ (local transaction)
+    - Compensation Transaction: Create Order -> compensation -> Cancel Order
+    - có 2 kiểu saga:
+        - Choreography (các service tự phát event)
+        - Orchestration (1 service điều phối)
+- cold publisher: là publisher mà mỗi lần có subscriber mới -> chạy lại từ đầu, data được sinh ra theo từng subscription
+-> nếu subscribe 2 lần 1 mono -> query 2 lần.
+- hot publisher: emit bất kể có subscriber hay không, subscriber đến trước/ sau nhận chỉ nhận phần từ lúc join
+

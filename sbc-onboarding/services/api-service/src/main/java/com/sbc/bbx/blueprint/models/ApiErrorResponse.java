@@ -1,5 +1,5 @@
 package com.sbc.bbx.blueprint.models;
-
+//shape lỗi chuẩn: code, message, traceId, timestamp, details
 import java.time.Instant;
 import java.util.List;
 import lombok.AllArgsConstructor;

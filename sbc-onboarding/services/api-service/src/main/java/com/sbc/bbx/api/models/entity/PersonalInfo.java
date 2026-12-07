@@ -1,6 +1,5 @@
 package com.sbc.bbx.api.models.entity;
-
-import lombok.Builder;
+//object con personal_info (fullName/email/mobile)
 import lombok.Data;
 
 @Data

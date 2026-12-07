@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.models.dto.event;
-
+// phần data của từng loại event
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

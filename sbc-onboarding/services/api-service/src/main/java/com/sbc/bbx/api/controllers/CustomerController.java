@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.controllers;
-
+//chỉ validate + gọi service, không chứa business logic
 import com.sbc.bbx.api.models.dto.request.CreateCustomerRequest;
 import com.sbc.bbx.api.models.dto.response.CustomerResponse;
 import com.sbc.bbx.api.services.CustomerService;

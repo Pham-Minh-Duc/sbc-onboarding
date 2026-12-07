@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.exceptions;
-
+//Exception nghiệp vụ tự định nghĩa: mang code, message, HttpStatus, details. Service ném cái này, handler bắt và trả JSON chuẩn
 import com.sbc.bbx.blueprint.models.ApiErrorDetail;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

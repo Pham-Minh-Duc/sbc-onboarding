@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.models.dto.response;
-
+//JSON trả về khi tạo customer
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

@@ -1,5 +1,7 @@
 package com.sbc.bbx.api.messaging;
-
+//Gửi sự kiện lên Kafka topic onboarding.events.
+// Đóng gói OnboardingEvent (eventId/type/occurredAt/version/data), key = customerId.
+// Nếu publish lỗi thì chỉ log ERROR, không làm fail request.
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sbc.bbx.api.constants.AppConstants;

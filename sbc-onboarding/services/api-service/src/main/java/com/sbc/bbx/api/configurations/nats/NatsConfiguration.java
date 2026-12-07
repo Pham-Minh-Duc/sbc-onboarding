@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.configurations.nats;
-
+//Tạo @Bean Connection kết nối NATS (server, timeout, reconnect...). Có @PreDestroy đóng connection khi tắt app (giữ từ practise/)
 import io.nats.client.Connection;
 import io.nats.client.ErrorListener;
 import io.nats.client.Nats;

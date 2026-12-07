@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.models.dto.response;
-
+//dữ liệu data-service trả về qua NATS (không phải HTTP).
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.services.impl;
-
+//luồng tạo customer: check trùng Mongo → gọi NATS data-service → lưu read model Mongo → publish CUSTOMER_CREATED
 import com.sbc.bbx.api.connectors.DataServiceGateway;
 import com.sbc.bbx.api.models.dto.response.CustomerCreatedReply;
 import org.springframework.dao.DuplicateKeyException;

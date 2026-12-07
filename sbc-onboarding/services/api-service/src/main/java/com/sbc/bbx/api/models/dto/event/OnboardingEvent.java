@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.models.dto.event;
-
+// envelope chung của Kafka event
 import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

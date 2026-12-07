@@ -1,5 +1,8 @@
 package com.sbc.bbx.api.connectors.impl;
-
+//gửi NATS request-reply (subject data.customer.create / data.account.create),
+// thêm header x-request-id,
+// đọc reply (status, error-code),
+// map lỗi thành BusinessException (409/422/502/504...)
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sbc.bbx.api.configurations.nats.NatsConfigurationProperties;
 import com.sbc.bbx.api.connectors.DataServiceGateway;

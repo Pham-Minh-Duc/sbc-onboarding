@@ -1,5 +1,6 @@
 package com.sbc.bbx.api.constants;
-
+//Gom hết "magic string/số": regex mobile, status PASSED, tên collection, subject NATS, header, mã lỗi, topic Kafka onboarding.events, event type, version.
+//Tránh rải chuỗi khắp code.
 /**
  * TODO: Define domain constants, NATS subject keys, Kafka topic names, and status codes here.
  * Avoid scattering magic strings or magic numbers across services.

@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.models.dto.request;
-
+//body POST /customers + validate (email, mobile, fullName)
 import com.sbc.bbx.api.constants.AppConstants;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

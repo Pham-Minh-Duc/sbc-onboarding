@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.services;
-
+// interface nghiệp vụ (trả Mono<T>)
 import com.sbc.bbx.api.models.dto.request.CreateCustomerRequest;
 import com.sbc.bbx.api.models.dto.response.CustomerResponse;
 import reactor.core.publisher.Mono;

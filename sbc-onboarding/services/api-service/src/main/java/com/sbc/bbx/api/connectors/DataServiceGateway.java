@@ -11,7 +11,6 @@ import reactor.core.publisher.Mono;
  */
 public interface DataServiceGateway {
 
-//    Mono<String> sendRequest(String subject, String payload);
     Mono<CustomerCreatedReply> createCustomer(CreateCustomerRequest request);
     Mono<AccountCreatedReply> createAccount(CreateAccountRequest request);
 }

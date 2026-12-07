@@ -1,3 +1,4 @@
+// script tạo unique index cho customer_profile (email, mobile, accountNum). Chạy thủ công 1 lần vào Mongo.
 const db = db.getSiblingDB('onboarding_read_db');
 
 db.customer_profile.createIndex(

@@ -1,5 +1,5 @@
 package com.sbc.bbx.api.models.entity;
-
+//account nhúng trong document (có @Field("id") để không bị map thành _id)
 import lombok.Data;
 import org.springframework.data.mongodb.core.mapping.Field;
 
